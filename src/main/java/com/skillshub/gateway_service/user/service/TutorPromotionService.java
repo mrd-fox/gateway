@@ -30,6 +30,10 @@ public class TutorPromotionService {
 
     // Single partial-update endpoint in User-Service (apply only provided fields)
     private static final String BACKEND_UPDATE_BY_EXTERNAL_ID_PATH = "/api/users/external/{externalId}";
+    public static final String REFRESH_TOKEN = "refresh_token";
+    public static final String GRANT_TYPE = "grant_type";
+    public static final String CLIENT_ID = "client_id";
+    public static final String ACCESS_TOKEN = "access_token";
 
     private final CookieService cookieService;
     private final AuthCookieProperties props;
@@ -106,9 +110,9 @@ public class TutorPromotionService {
         }
 
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
-        form.add("grant_type", "refresh_token");
-        form.add("client_id", keycloakClientId);
-        form.add("refresh_token", rtCookie.getValue());
+        form.add(GRANT_TYPE, REFRESH_TOKEN);
+        form.add(CLIENT_ID, keycloakClientId);
+        form.add(REFRESH_TOKEN, rtCookie.getValue());
 
         return keycloakClient.post()
                 .uri(URI.create(keycloakTokenUri))
@@ -122,8 +126,8 @@ public class TutorPromotionService {
                     return resp.createException().flatMap(Mono::error);
                 })
                 .flatMap(tokenResponse -> {
-                    String newAccessToken = (String) tokenResponse.get("access_token");
-                    String newRefreshToken = (String) tokenResponse.get("refresh_token");
+                    String newAccessToken = (String) tokenResponse.get(ACCESS_TOKEN);
+                    String newRefreshToken = (String) tokenResponse.get(REFRESH_TOKEN);
 
                     if (newAccessToken == null || newAccessToken.isBlank()) {
                         log.warn("⚠️ Post-promotion cookie refresh: empty access_token in Keycloak response");
